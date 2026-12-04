@@ -98,13 +98,24 @@
 
             word-wrap: break-word;
         }
-        .player:fullscreen {
+        /* Keep YouTube inline and expand its existing frame for webOS TVs. */
+        .player.webos-fullscreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            margin: 0;
+            padding: 0;
+            border: 0;
+            z-index: 9999;
+            background: #000;
+        }
+
+        .player.webos-fullscreen iframe {
             width: 100vw;
             height: 100vh;
         }
-        .player:fullscreen #subtitle {
-    display: block;
-}
 
 
         #fullscreenBtn {
@@ -232,7 +243,7 @@
 
         <iframe
             id="youtubePlayer"
-            src="https://www.youtube.com/embed/N__uYg18pUA?enablejsapi=1&cc_load_policy=0"
+            src="https://www.youtube.com/embed/N__uYg18pUA?enablejsapi=1&cc_load_policy=0&fs=0"
             title="YouTube video player"
             referrerpolicy="strict-origin-when-cross-origin"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
@@ -1177,22 +1188,17 @@
         ================================= */
 
         function goFullscreen() {
-
-
             const playerArea =
                 document.querySelector(
                     ".player"
                 );
-
-
-            if (
-                playerArea.requestFullscreen
-            ) {
-
-                playerArea.requestFullscreen();
-
-            }
-
+            const expanded =
+                playerArea.classList.toggle("webos-fullscreen");
+            const button =
+                document.getElementById("fullscreenBtn");
+            button.textContent = expanded
+                ? "⛶ Exit Full Screen"
+                : "⛶ Full Screen";
         }
 
 
