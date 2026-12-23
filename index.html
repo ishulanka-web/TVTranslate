@@ -98,14 +98,14 @@
 
             word-wrap: break-word;
         }
-        /* Keep the iframe's layout size stable; resizing it can blank YouTube on webOS. */
-        .player.webos-fullscreen {
-            position: absolute;
+        /* Fullscreen the player wrapper so the translated subtitle stays above the video. */
+        .player.webos-fullscreen,
+        .player:fullscreen {
+            position: fixed;
             top: 0;
             left: 0;
             width: 100vw;
-            /* Preserve the original 68vh iframe layout dimensions. */
-            height: 68vh;
+            height: 100vh;
             margin: 0;
             padding: 0;
             border: 0;
@@ -113,13 +113,22 @@
             background: #000;
         }
 
-        .player.webos-fullscreen iframe {
-            transform: scaleY(var(--fullscreen-scale, 1));
-            transform-origin: top left;
+        .player.webos-fullscreen iframe,
+        .player:fullscreen iframe {
+            width: 100%;
+            height: 100%;
         }
 
-        .player.webos-fullscreen #fullscreenBtn {
-            position: fixed;
+        .player.webos-fullscreen #subtitle,
+        .player:fullscreen #subtitle {
+            position: absolute;
+            bottom: 15px;
+            z-index: 10;
+        }
+
+        .player.webos-fullscreen #fullscreenBtn,
+        .player:fullscreen #fullscreenBtn {
+            position: absolute;
             bottom: 15px;
         }
 
@@ -1198,40 +1207,31 @@
                 document.querySelector(
                     ".player"
                 );
-            const iframe = document.getElementById("youtubePlayer");
             const button = document.getElementById("fullscreenBtn");
 
-            // Ask the browser to fullscreen the existing iframe. This avoids
-            // changing the embedded YouTube player's layout while it is playing.
-            if (document.fullscreenElement === iframe) {
+            if (document.fullscreenElement === playerArea) {
                 document.exitFullscreen();
                 return;
             }
 
-            if (iframe.requestFullscreen) {
-                iframe.requestFullscreen().catch(function () {
-                    useCssFullscreen(playerArea, iframe, button);
+            if (playerArea.requestFullscreen) {
+                playerArea.requestFullscreen().catch(function () {
+                    useCssFullscreen(playerArea, button);
                 });
                 return;
             }
 
-            useCssFullscreen(playerArea, iframe, button);
+            useCssFullscreen(playerArea, button);
         }
 
-        function useCssFullscreen(playerArea, iframe, button) {
+        function useCssFullscreen(playerArea, button) {
             const expanded = playerArea.classList.toggle("webos-fullscreen");
-            if (expanded) {
-                const scale = window.innerHeight / iframe.getBoundingClientRect().height;
-                iframe.style.setProperty("--fullscreen-scale", String(scale));
-            } else {
-                iframe.style.removeProperty("--fullscreen-scale");
-            }
             button.textContent = expanded ? "⛶ Exit Full Screen" : "⛶ Full Screen";
         }
 
         document.addEventListener("fullscreenchange", function () {
             document.getElementById("fullscreenBtn").textContent =
-                document.fullscreenElement
+                document.fullscreenElement === document.querySelector(".player")
                     ? "⛶ Exit Full Screen"
                     : "⛶ Full Screen";
         });
