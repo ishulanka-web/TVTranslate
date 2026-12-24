@@ -1200,28 +1200,24 @@
                 ? "⛶ Exit Full Screen"
                 : "⛶ Full Screen";
 
-            // Some TV decoders leave the iframe black after its fullscreen resize.
-            // Seeking to the current position asks YouTube to redraw the same frame.
-            if (expanded) {
-                window.setTimeout(refreshFullscreenVideoFrame, 250);
-            }
+            // Recreate YouTube's video surface after the player changes size.
+            // This keeps the current position and subtitle timing across both toggles.
+            window.setTimeout(reloadVideoAtPlayerSize, 250);
         }
 
-        async function refreshFullscreenVideoFrame() {
+        async function reloadVideoAtPlayerSize() {
             const iframe = document.getElementById("youtubePlayer");
             const currentTime = await getCurrentVideoTime();
 
-            // getCurrentVideoTime resolves to 0 if the player did not answer.
-            // Avoid restarting playback in that case.
-            if (!currentTime || !iframe.contentWindow) {
+            if (!iframe.contentWindow || !VIDEO_ID) {
                 return;
             }
 
             iframe.contentWindow.postMessage(
                 JSON.stringify({
                     event: "command",
-                    func: "seekTo",
-                    args: [currentTime, true],
+                    func: "loadVideoById",
+                    args: [VIDEO_ID, Math.max(0, currentTime)],
                     channel: "channel1"
                 }),
                 "*"
