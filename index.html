@@ -122,11 +122,14 @@
             border: 0;
             z-index: 9999;
             background: #000;
+            overflow: hidden;
         }
 
         .player.webos-fullscreen iframe {
-            width: 100vw;
-            height: 100vh;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            max-width: none;
         }
 
 
@@ -360,6 +363,7 @@
         let youtubePlayerApi = null;
         let youtubePlayerApiReady = false;
         let pendingVideoId = null;
+        let fullscreenFrameBaseSize = null;
 
         function getYouTubeEmbedUrl(videoId) {
             return "https://www.youtube.com/embed/" +
@@ -368,24 +372,24 @@
                 encodeURIComponent(window.location.origin);
         }
 
-        function syncYouTubePlayerSize() {
-            if (!youtubePlayerApi || typeof youtubePlayerApi.setSize !== "function") {
-                return;
-            }
-
+        function syncFullscreenFrameScale() {
+            const playerArea = document.querySelector(".player");
             const iframe = document.getElementById("youtubePlayer");
-            if (!iframe) {
+            if (
+                !playerArea ||
+                !iframe ||
+                !fullscreenFrameBaseSize ||
+                !playerArea.classList.contains("webos-fullscreen")
+            ) {
                 return;
             }
 
-            const bounds = iframe.getBoundingClientRect();
-            const width = Math.round(bounds.width);
-            const height = Math.round(bounds.height);
-            if (width <= 0 || height <= 0) {
-                return;
-            }
-
-            youtubePlayerApi.setSize(width, height);
+            const scale = Math.max(
+                window.innerWidth / fullscreenFrameBaseSize.width,
+                window.innerHeight / fullscreenFrameBaseSize.height
+            );
+            iframe.style.transform =
+                "translate(-50%, -50%) scale(" + scale + ")";
         }
 
         function onYouTubeIframeAPIReady() {
@@ -398,7 +402,6 @@
                 events: {
                     onReady: function() {
                         youtubePlayerApiReady = true;
-                        syncYouTubePlayerSize();
 
                         if (pendingVideoId) {
                             const videoId = pendingVideoId;
@@ -411,9 +414,8 @@
         }
 
         window.addEventListener("resize", function() {
-            window.setTimeout(syncYouTubePlayerSize, 0);
+            window.setTimeout(syncFullscreenFrameScale, 0);
         });
-
 
         let selectedLanguage =
             null;
@@ -1261,14 +1263,46 @@
                 document.querySelector(
                     ".player"
                 );
+            const iframe =
+                document.getElementById("youtubePlayer");
+            const wasExpanded =
+                playerArea.classList.contains("webos-fullscreen");
+
+            if (!wasExpanded) {
+                const bounds = iframe.getBoundingClientRect();
+                fullscreenFrameBaseSize = {
+                    width: Math.round(bounds.width),
+                    height: Math.round(bounds.height)
+                };
+            }
+
             const expanded =
                 playerArea.classList.toggle("webos-fullscreen");
+
+            if (expanded && fullscreenFrameBaseSize) {
+                iframe.style.position = "absolute";
+                iframe.style.top = "50%";
+                iframe.style.left = "50%";
+                iframe.style.width = fullscreenFrameBaseSize.width + "px";
+                iframe.style.height = fullscreenFrameBaseSize.height + "px";
+                iframe.style.transformOrigin = "center center";
+                syncFullscreenFrameScale();
+            } else {
+                iframe.style.removeProperty("position");
+                iframe.style.removeProperty("top");
+                iframe.style.removeProperty("left");
+                iframe.style.removeProperty("width");
+                iframe.style.removeProperty("height");
+                iframe.style.removeProperty("transform");
+                iframe.style.removeProperty("transform-origin");
+                fullscreenFrameBaseSize = null;
+            }
+
             const button =
                 document.getElementById("fullscreenBtn");
             button.textContent = expanded
                 ? "⛶ Exit Full Screen"
                 : "⛶ Full Screen";
-            window.setTimeout(syncYouTubePlayerSize, 0);
         }
 
 
