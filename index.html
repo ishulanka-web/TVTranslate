@@ -1199,29 +1199,6 @@
             button.textContent = expanded
                 ? "⛶ Exit Full Screen"
                 : "⛶ Full Screen";
-
-            // Recreate YouTube's video surface after the player changes size.
-            // This keeps the current position and subtitle timing across both toggles.
-            window.setTimeout(reloadVideoAtPlayerSize, 250);
-        }
-
-        async function reloadVideoAtPlayerSize() {
-            const iframe = document.getElementById("youtubePlayer");
-            const currentTime = await getCurrentVideoTime();
-
-            if (!iframe.contentWindow || !VIDEO_ID) {
-                return;
-            }
-
-            iframe.contentWindow.postMessage(
-                JSON.stringify({
-                    event: "command",
-                    func: "loadVideoById",
-                    args: [VIDEO_ID, Math.max(0, currentTime)],
-                    channel: "channel1"
-                }),
-                "*"
-            );
         }
 
 
