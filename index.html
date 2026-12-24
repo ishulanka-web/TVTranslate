@@ -105,18 +105,15 @@
             top: 0;
             left: 0;
             width: 100vw;
-            height: 100vh;
+            /* Keep YouTube's iframe at its playback size while filling the screen. */
+            height: 68vh;
+            transform: scaleY(var(--fullscreen-scale, 1));
+            transform-origin: top left;
             margin: 0;
             padding: 0;
             border: 0;
             z-index: 9999;
             background: #000;
-        }
-
-        .player.webos-fullscreen iframe,
-        .player:fullscreen iframe {
-            width: 100%;
-            height: 100%;
         }
 
         .player.webos-fullscreen #subtitle,
@@ -1214,6 +1211,8 @@
                 return;
             }
 
+            const scale = window.innerHeight / playerArea.getBoundingClientRect().height;
+            playerArea.style.setProperty("--fullscreen-scale", String(scale));
             if (playerArea.requestFullscreen) {
                 playerArea.requestFullscreen().catch(function () {
                     useCssFullscreen(playerArea, button);
@@ -1226,14 +1225,21 @@
 
         function useCssFullscreen(playerArea, button) {
             const expanded = playerArea.classList.toggle("webos-fullscreen");
+            if (!expanded) {
+                playerArea.style.removeProperty("--fullscreen-scale");
+            }
             button.textContent = expanded ? "⛶ Exit Full Screen" : "⛶ Full Screen";
         }
 
         document.addEventListener("fullscreenchange", function () {
-            document.getElementById("fullscreenBtn").textContent =
-                document.fullscreenElement === document.querySelector(".player")
-                    ? "⛶ Exit Full Screen"
-                    : "⛶ Full Screen";
+            const playerArea = document.querySelector(".player");
+            const expanded = document.fullscreenElement === playerArea;
+            document.getElementById("fullscreenBtn").textContent = expanded
+                ? "⛶ Exit Full Screen"
+                : "⛶ Full Screen";
+            if (!expanded) {
+                playerArea.style.removeProperty("--fullscreen-scale");
+            }
         });
 
 
