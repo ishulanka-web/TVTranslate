@@ -26,6 +26,18 @@
     background: #555;
 }
 
+#searchResults .official-source {
+    background: #202020;
+    border-color: #888;
+    cursor: default;
+}
+
+#searchResults .official-source a {
+    display: inline-block;
+    margin-top: 8px;
+    color: #9bcaff;
+}
+
         html,
         body {
             width: 100%;
@@ -1224,12 +1236,37 @@
 
             results.innerHTML = "";
 
+            if (
+                /governor/i.test(query) &&
+                /2026/.test(query)
+            ) {
+                var officialSource = document.createElement("div");
+                officialSource.className = "official-source";
+                officialSource.innerHTML =
+                    "<strong>Governor (2026) — official movie</strong><br>" +
+                    "Watch in Prime Video's browser player:<br>" +
+                    "<a href=\"https://www.primevideo.com/detail/0RHTB3JMN5JSLIP2SP0VL8XLAA\" " +
+                    "target=\"_blank\" rel=\"noopener noreferrer\">" +
+                    "Open Governor on Prime Video</a>";
+                results.appendChild(officialSource);
+            }
+
             if (!data.results || data.results.length === 0) {
-                results.innerHTML = "<p>No videos found.</p>";
+                var noVideos = document.createElement("p");
+                noVideos.textContent = "No YouTube videos found.";
+                results.appendChild(noVideos);
                 return;
             }
 
             data.results.forEach(function(video) {
+
+                // This upload is mislabeled as Governor but plays Chittagong.
+                if (
+                    /governor/i.test(query) &&
+                    video.videoId === "p_j1E7Tfmvo"
+                ) {
+                    return;
+                }
 
                 var item = document.createElement("div");
 
