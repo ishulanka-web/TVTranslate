@@ -357,6 +357,45 @@
         let VIDEO_ID =
             "N__uYg18pUA";
 
+        let youtubePlayerApi = null;
+
+        function syncYouTubePlayerSize() {
+            if (!youtubePlayerApi || typeof youtubePlayerApi.setSize !== "function") {
+                return;
+            }
+
+            const iframe = document.getElementById("youtubePlayer");
+            if (!iframe) {
+                return;
+            }
+
+            const bounds = iframe.getBoundingClientRect();
+            const width = Math.round(bounds.width);
+            const height = Math.round(bounds.height);
+            if (width <= 0 || height <= 0) {
+                return;
+            }
+
+            youtubePlayerApi.setSize(width, height);
+        }
+
+        function onYouTubeIframeAPIReady() {
+            const iframe = document.getElementById("youtubePlayer");
+            if (!iframe) {
+                return;
+            }
+
+            youtubePlayerApi = new YT.Player(iframe, {
+                events: {
+                    onReady: syncYouTubePlayerSize
+                }
+            });
+        }
+
+        window.addEventListener("resize", function() {
+            window.setTimeout(syncYouTubePlayerSize, 0);
+        });
+
 
         let selectedLanguage =
             null;
@@ -1211,6 +1250,7 @@
             button.textContent = expanded
                 ? "⛶ Exit Full Screen"
                 : "⛶ Full Screen";
+            window.setTimeout(syncYouTubePlayerSize, 0);
         }
 
 
@@ -1285,7 +1325,8 @@
     iframe.src =
         "https://www.youtube.com/embed/" +
         video.videoId +
-        "?enablejsapi=1&cc_load_policy=0&autoplay=1&fs=0";
+        "?enablejsapi=1&cc_load_policy=0&autoplay=1&fs=0&origin=" +
+        encodeURIComponent(window.location.origin);
 
     if (selectedLanguage) {
         translationRequest++;
@@ -1310,6 +1351,9 @@
         });
 }
     </script>
+
+
+    <script src="https://www.youtube.com/iframe_api"></script>
 
 
 </body>
