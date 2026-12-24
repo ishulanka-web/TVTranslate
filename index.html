@@ -1199,6 +1199,33 @@
             button.textContent = expanded
                 ? "⛶ Exit Full Screen"
                 : "⛶ Full Screen";
+
+            // Some TV decoders leave the iframe black after its fullscreen resize.
+            // Seeking to the current position asks YouTube to redraw the same frame.
+            if (expanded) {
+                window.setTimeout(refreshFullscreenVideoFrame, 250);
+            }
+        }
+
+        async function refreshFullscreenVideoFrame() {
+            const iframe = document.getElementById("youtubePlayer");
+            const currentTime = await getCurrentVideoTime();
+
+            // getCurrentVideoTime resolves to 0 if the player did not answer.
+            // Avoid restarting playback in that case.
+            if (!currentTime || !iframe.contentWindow) {
+                return;
+            }
+
+            iframe.contentWindow.postMessage(
+                JSON.stringify({
+                    event: "command",
+                    func: "seekTo",
+                    args: [currentTime, true],
+                    channel: "channel1"
+                }),
+                "*"
+            );
         }
 
 
