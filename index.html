@@ -358,6 +358,15 @@
             "N__uYg18pUA";
 
         let youtubePlayerApi = null;
+        let youtubePlayerApiReady = false;
+        let pendingVideoId = null;
+
+        function getYouTubeEmbedUrl(videoId) {
+            return "https://www.youtube.com/embed/" +
+                videoId +
+                "?enablejsapi=1&cc_load_policy=0&autoplay=1&fs=0&origin=" +
+                encodeURIComponent(window.location.origin);
+        }
 
         function syncYouTubePlayerSize() {
             if (!youtubePlayerApi || typeof youtubePlayerApi.setSize !== "function") {
@@ -387,7 +396,16 @@
 
             youtubePlayerApi = new YT.Player(iframe, {
                 events: {
-                    onReady: syncYouTubePlayerSize
+                    onReady: function() {
+                        youtubePlayerApiReady = true;
+                        syncYouTubePlayerSize();
+
+                        if (pendingVideoId) {
+                            const videoId = pendingVideoId;
+                            pendingVideoId = null;
+                            youtubePlayerApi.loadVideoById(videoId);
+                        }
+                    }
                 }
             });
         }
@@ -1322,11 +1340,13 @@
 
     var iframe = document.getElementById("youtubePlayer");
 
-    iframe.src =
-        "https://www.youtube.com/embed/" +
-        video.videoId +
-        "?enablejsapi=1&cc_load_policy=0&autoplay=1&fs=0&origin=" +
-        encodeURIComponent(window.location.origin);
+    if (youtubePlayerApiReady) {
+        youtubePlayerApi.loadVideoById(video.videoId);
+    } else if (youtubePlayerApi) {
+        pendingVideoId = video.videoId;
+    } else {
+        iframe.src = getYouTubeEmbedUrl(video.videoId);
+    }
 
     if (selectedLanguage) {
         translationRequest++;
